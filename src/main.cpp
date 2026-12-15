@@ -48,6 +48,7 @@ static uint32_t messageUntil = 0;
 // まだ書いていない関数のうち、いちばん前の章のもの
 static int notWrittenOrder = 999;
 static char notWrittenText[96] = "";
+static char notWrittenLog[192] = "";
 
 // ---------------------------------------------------------------
 // iot.cpp から使える関数（iot.h を参照）
@@ -99,7 +100,9 @@ void notWritten(const char* function, const char* chapter) {
   notWrittenOrder = order;
   // 画面は横幅が狭いので、関数の名前だけを出す。章の名前はシリアルモニターに出す
   snprintf(notWrittenText, sizeof(notWrittenText), "%s をまだ書いていません", function);
-  Serial.printf("[まだ書いていません] iot.cpp の %s（章「%s」）\n", function, chapter);
+  snprintf(notWrittenLog, sizeof(notWrittenLog), "[まだ書いていません] iot.cpp の %s（章「%s」）",
+           function, chapter);
+  Serial.println(notWrittenLog);
   noticeDirty = true;
 }
 
@@ -326,6 +329,9 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   Serial.begin(115200);
+  // シリアルモニターがつながるのを、少しだけ待つ（起動直後の表示を見逃さないように）
+  uint32_t waitStart = millis();
+  while (!Serial && millis() - waitStart < 1500) delay(10);
 
   // CoreS3 には押しボタンがないので、画面の下の部分をボタンA・B・Cとして使う
   auto board = M5.getBoard();
@@ -461,6 +467,13 @@ void loop() {
   // 1回送れたら（または、つながらないまま1分たったら）眠る
   if (USE_DEEP_SLEEP && (publishedOnce || millis() > 60000)) {
     sleepUntilNext(SLEEP_SECONDS);  // iot.cpp の sleepUntilNext
+  }
+
+  // ---- まだ書いていない関数を、30秒ごとにシリアルモニターにも出す ----
+  static uint32_t lastReminder = millis();
+  if (notWrittenLog[0] != '\0' && millis() - lastReminder >= 30000) {
+    lastReminder = millis();
+    Serial.println(notWrittenLog);
   }
 
   // ---- 画面 ----
