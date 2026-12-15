@@ -110,6 +110,12 @@ void notWritten(const char* function, const char* chapter) {
 // 表示
 // ---------------------------------------------------------------
 
+static bool sameReading(const Reading& a, const Reading& b) {
+  if (a.ok != b.ok) return false;
+  if (!a.ok) return true;
+  return a.temperature == b.temperature && a.humidity == b.humidity && a.pressure == b.pressure;
+}
+
 static bool hasBattery() {
   // Basic は、電池の残量を調べる部品と Grove端子が同じ線を使うため、残量は表示しない
   auto board = M5.getBoard();
@@ -395,12 +401,13 @@ void loop() {
   static uint32_t lastMeasure = (uint32_t)(0 - MEASURE_INTERVAL_MS);
   if (isTimeTo(lastMeasure, MEASURE_INTERVAL_MS)) {
     Reading next;
-    if (sensorReady && readSensor(next)) {  // iot.cpp の readSensor
-      reading = next;
-    } else {
-      reading = Reading();
+    if (!(sensorReady && readSensor(next))) {  // iot.cpp の readSensor
+      next = Reading();
       sensorReady = false;
     }
+    // 値が変わったときだけ、描き直す
+    if (!sameReading(next, reading)) mainDirty = true;
+    reading = next;
     // iot.cpp の judgeAlert: 知らせるかどうか
     Alert nextAlert = judgeAlert(reading, alert);
     if (nextAlert != alert) {
@@ -408,7 +415,6 @@ void loop() {
       alert = nextAlert;
       noticeDirty = true;
     }
-    mainDirty = true;
   }
 
   // ---- Wi-Fi ----
