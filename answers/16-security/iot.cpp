@@ -23,10 +23,18 @@
 // ---------------------------------------------------------------
 // 使う部品
 // ---------------------------------------------------------------
-static SHT4X sht4;    // 温度・湿度センサー（ENV IV Unit の中にある SHT40）
-static BMP280 bmp;    // 気圧センサー（ENV IV Unit の中にある BMP280）
+// ENV IV Unit: 温度・湿度センサー SHT40 と、気圧センサー BMP280
+static SHT4X sht4;
+static BMP280 bmp;
+// ENV III Unit: 温度・湿度センサー SHT30 と、気圧センサー QMP6988
+static SHT3X sht3;
+static QMP6988 qmp;
 static WiFiClientSecure net;     // 暗号化した通信路（TLS）
 static PubSubClient mqtt(net);   // MQTTでやりとりする道具
+
+// つながっているのが ENV III と ENV IV のどちらか（beginSensor で決める）
+enum class SensorType { None, EnvIII, EnvIV };
+static SensorType sensorType = SensorType::None;
 
 // ===============================================================
 // 章「画面とボタン」
@@ -86,7 +94,7 @@ void beep() {
 // 章「センサーを読む」
 // ===============================================================
 
-// センサーを使えるようにする。
+// センサーを使えるようにする。ENV III Unit と ENV IV Unit のどちらでもよい。
 // 見つかったら true、見つからなかったら false を返す。
 // false を返すと、main.cpp が5秒ごとにもう一度呼び出す。
 bool beginSensor() {
@@ -94,40 +102,55 @@ bool beginSensor() {
   int sda = M5.Ex_I2C.getSDA();
   int scl = M5.Ex_I2C.getSCL();
 
-  if (!sht4.begin(&Wire, SHT40_I2C_ADDR_44, sda, scl, 400000U)) {
-    Serial.println("温度・湿度センサー（SHT40）が見つかりません");
-    return false;
+  // 温度・湿度センサーは、どちらも 0x44 にいる。
+  // 気圧センサーのアドレスで、ENV IV（0x76）と ENV III（0x70）を見分ける
+  if (bmp.begin(&Wire, BMP280_I2C_ADDR, sda, scl, 400000U)) {
+    if (!sht4.begin(&Wire, SHT40_I2C_ADDR_44, sda, scl, 400000U)) {
+      Serial.println("温度・湿度センサー（SHT40）が見つかりません");
+      return false;
+    }
+    sht4.setPrecision(SHT4X_HIGH_PRECISION);
+    sht4.setHeater(SHT4X_NO_HEATER);
+    bmp.setSampling(BMP280::MODE_NORMAL, BMP280::SAMPLING_X2, BMP280::SAMPLING_X16,
+                    BMP280::FILTER_X16, BMP280::STANDBY_MS_500);
+    sensorType = SensorType::EnvIV;
+    Serial.println("ENV IV Unit が見つかりました");
+    return true;
   }
-  sht4.setPrecision(SHT4X_HIGH_PRECISION);
-  sht4.setHeater(SHT4X_NO_HEATER);
 
-  if (!bmp.begin(&Wire, BMP280_I2C_ADDR, sda, scl, 400000U)) {
-    Serial.println("気圧センサー（BMP280）が見つかりません");
-    return false;
+  if (qmp.begin(&Wire, QMP6988_SLAVE_ADDRESS_L, sda, scl, 400000U)) {
+    if (!sht3.begin(&Wire, SHT3X_I2C_ADDR, sda, scl, 400000U)) {
+      Serial.println("温度・湿度センサー（SHT30）が見つかりません");
+      return false;
+    }
+    sensorType = SensorType::EnvIII;
+    Serial.println("ENV III Unit が見つかりました");
+    return true;
   }
-  bmp.setSampling(BMP280::MODE_NORMAL, BMP280::SAMPLING_X2, BMP280::SAMPLING_X16,
-                  BMP280::FILTER_X16, BMP280::STANDBY_MS_500);
 
-  Serial.println("センサーが見つかりました");
-  return true;
+  Serial.println("センサー（ENV III / ENV IV）が見つかりません");
+  return false;
 }
 
 // センサーから温度・湿度・気圧を読み取り、out に入れる。
 // 読み取れたら true、失敗したら false を返す。
 bool readSensor(Reading& out) {
-  if (!sht4.update()) return false;
-  if (!bmp.update()) return false;
-
-  out.temperature = sht4.cTemp;
-  out.humidity = sht4.humidity;
-  out.pressure = bmp.pressure / 100.0f;  // Pa を hPa にする
+  if (sensorType == SensorType::EnvIV) {
+    if (!sht4.update() || !bmp.update()) return false;
+    out.temperature = sht4.cTemp;
+    out.humidity = sht4.humidity;
+    out.pressure = bmp.pressure / 100.0f;  // Pa を hPa にする
+  } else if (sensorType == SensorType::EnvIII) {
+    if (!sht3.update() || !qmp.update()) return false;
+    out.temperature = sht3.cTemp;
+    out.humidity = sht3.humidity;
+    out.pressure = qmp.pressure / 100.0f;  // Pa を hPa にする
+  } else {
+    return false;
+  }
   out.ok = true;
   return true;
 }
-
-// ===============================================================
-// 章「止まらないプログラム」
-// ===============================================================
 
 // 前回（last）から interval ミリ秒たっていたら、last を今の時刻にして true を返す。
 // まだなら false を返す。

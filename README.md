@@ -22,7 +22,7 @@
 | M5Stack Core2 | `m5stack-core2` |
 | M5Stack Basic | `m5stack-basic` |
 
-センサーは **ENV IV Unit**（温湿度センサー SHT40 と気圧センサー BMP280）を、Grove 端子（ポートA・赤）につなぎます。
+センサーは **ENV III Unit**（SHT30 と QMP6988）か **ENV IV Unit**（SHT40 と BMP280）を、Grove 端子（ポートA・赤）につなぎます。どちらがつながっているかは、プログラムが気圧センサーのアドレスで見分けます。
 操作はボタン A・B・C だけで行います。Core2 は画面の下のタッチ部分、CoreS3 は画面の下の端がボタンになります。
 
 ## ファイルの構成

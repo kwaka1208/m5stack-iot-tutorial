@@ -23,8 +23,12 @@
 // ---------------------------------------------------------------
 // 使う部品
 // ---------------------------------------------------------------
-static SHT4X sht4;    // 温度・湿度センサー（ENV IV Unit の中にある SHT40）
-static BMP280 bmp;    // 気圧センサー（ENV IV Unit の中にある BMP280）
+// ENV IV Unit: 温度・湿度センサー SHT40 と、気圧センサー BMP280
+static SHT4X sht4;
+static BMP280 bmp;
+// ENV III Unit: 温度・湿度センサー SHT30 と、気圧センサー QMP6988
+static SHT3X sht3;
+static QMP6988 qmp;
 static WiFiClient net;           // インターネットとやりとりする通信路
 static PubSubClient mqtt(net);   // MQTTでやりとりする道具
 
@@ -61,7 +65,7 @@ void beep() {
 // 章「センサーを読む」
 // ===============================================================
 
-// センサーを使えるようにする。
+// センサーを使えるようにする。ENV III Unit と ENV IV Unit のどちらでもよい。
 // 見つかったら true、見つからなかったら false を返す。
 // false を返すと、main.cpp が5秒ごとにもう一度呼び出す。
 bool beginSensor() {
@@ -77,10 +81,6 @@ bool readSensor(Reading& out) {
   NOT_WRITTEN("センサーを読む");
   return false;
 }
-
-// ===============================================================
-// 章「止まらないプログラム」
-// ===============================================================
 
 // 前回（last）から interval ミリ秒たっていたら、last を今の時刻にして true を返す。
 // まだなら false を返す。
