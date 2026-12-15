@@ -237,7 +237,7 @@ bool publishReading(const Reading& reading, Alert alert) {
 
 // ブラウザから届いた命令（JSON）に従って動く。
 //   {"action": "beep"}                     … 音を鳴らす
-//   {"action": "message", "text": "..."}   … 画面にメッセージを出す
+//   {"action": "message", "text": "..."}   … 画面にメッセージを出す（20文字くらいまで表示できる）
 // 知らない命令は、何もしない。
 void handleCommand(const char* payload) {
   // ここを書く

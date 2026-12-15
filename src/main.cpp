@@ -47,7 +47,7 @@ static uint32_t messageUntil = 0;
 
 // まだ書いていない関数のうち、いちばん前の章のもの
 static int notWrittenOrder = 999;
-static char notWrittenText[160] = "";
+static char notWrittenText[96] = "";
 
 // ---------------------------------------------------------------
 // iot.cpp から使える関数（iot.h を参照）
@@ -97,8 +97,8 @@ void notWritten(const char* function, const char* chapter) {
   }
   if (order >= notWrittenOrder) return;
   notWrittenOrder = order;
-  snprintf(notWrittenText, sizeof(notWrittenText), "%s をまだ書いていません（章「%s」）",
-           function, chapter);
+  // 画面は横幅が狭いので、関数の名前だけを出す。章の名前はシリアルモニターに出す
+  snprintf(notWrittenText, sizeof(notWrittenText), "%s をまだ書いていません", function);
   Serial.printf("[まだ書いていません] iot.cpp の %s（章「%s」）\n", function, chapter);
   noticeDirty = true;
 }
@@ -270,7 +270,7 @@ static void drawNotice() {
     bg = TFT_YELLOW;
     fg = TFT_BLACK;
   } else if (!SECRETS_READY) {
-    text = "secrets.h がありません（章「Wi-Fiにつなぐ」）";
+    text = "secrets.h がありません";
     bg = TFT_ORANGE;
     fg = TFT_BLACK;
   }
@@ -369,7 +369,7 @@ void loop() {
       if (mqttReady) {
         sendNow = true;
       } else {
-        showMessage("MQTTにつながっていないので、まだ送れません");
+        showMessage("MQTTにつながっていません");
       }
       break;
     default:
