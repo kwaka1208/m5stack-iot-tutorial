@@ -1,0 +1,58 @@
+# テンプレートと各章の完成コードが、3機種すべてでビルドできるかを確かめる。
+# このテンプレートのリポジトリでだけ動く（テンプレートから作ったリポジトリでは動かない）。
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  answers:
+    if: github.repository == 'kwaka1208/m5stack-iot-tutorial'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: answers/ が元原稿と合っているか
+        run: python3 tools/build_answers.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ダッシュボードの JavaScript に文法の誤りがないか
+        run: |
+          node --check dashboard/app.js
+          for f in dashboard/iot.js answers/*/iot.js; do node --check "$f"; done
+
+  firmware:
+    if: github.repository == 'kwaka1208/m5stack-iot-tutorial'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [m5stack-cores3, m5stack-core2, m5stack-basic]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio/libdeps
+          key: pio-${{ matrix.board }}-${{ hashFiles('platformio.ini') }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: PlatformIO を入れる
+        run: pip install platformio
+      - name: テンプレートと各章の完成コードをビルドする
+        run: |
+          cp src/iot.cpp /tmp/iot.template.cpp
+          for variant in template answers/*; do
+            if [ "$variant" = template ]; then
+              cp /tmp/iot.template.cpp src/iot.cpp
+            else
+              cp "$variant/iot.cpp" src/iot.cpp
+            fi
+            echo "::group::${{ matrix.board }} / $variant"
+            pio run -e ${{ matrix.board }}
+            echo "::endgroup::"
+          done
+          cp /tmp/iot.template.cpp src/iot.cpp

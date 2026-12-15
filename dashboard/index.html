@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>環境モニター ダッシュボード</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>環境モニター</h1>
+    <p id="connection" class="connection" data-state="idle">未接続</p>
+  </header>
+
+  <main>
+    <p id="not-written" class="notice notice-todo" hidden></p>
+
+    <details id="settings" class="settings">
+      <summary>接続の設定</summary>
+      <form id="settings-form">
+        <label>
+          ブローカーのURL（WebSocket）
+          <input name="url" type="url" required placeholder="wss://broker.hivemq.com:8884/mqtt">
+        </label>
+        <label>
+          グループ名（M5Stack の config.h と同じもの）
+          <input name="group" required pattern="[a-z0-9-]+" placeholder="my-room">
+        </label>
+        <label>
+          ユーザー名（章「IoTのセキュリティ」から）
+          <input name="username" autocomplete="username">
+        </label>
+        <label>
+          パスワード（章「IoTのセキュリティ」から）
+          <input name="password" type="password" autocomplete="current-password">
+        </label>
+        <p class="hint">設定は、このブラウザの中にだけ保存されます。</p>
+        <button type="submit">接続する</button>
+      </form>
+    </details>
+
+    <p id="empty" class="empty">グループの機器からデータが届くと、ここに表示されます。</p>
+    <section id="devices" class="devices" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://books.crssrds.jp/m5stack-iot-tutorial/">環境モニター制作ではじめる M5Stack × IoT</a>
+  </footer>
+
+  <template id="device-template">
+    <article class="device">
+      <header class="device-header">
+        <h2 class="device-name"></h2>
+        <span class="device-state"></span>
+      </header>
+      <p class="device-alert" hidden></p>
+      <dl class="values">
+        <div><dt>温度</dt><dd><span class="value-temperature">--</span><small>℃</small></dd></div>
+        <div><dt>湿度</dt><dd><span class="value-humidity">--</span><small>%</small></dd></div>
+        <div><dt>気圧</dt><dd><span class="value-pressure">--</span><small>hPa</small></dd></div>
+      </dl>
+      <canvas class="chart" width="600" height="160" aria-label="温度と湿度の変化"></canvas>
+      <p class="legend"><span class="legend-temperature">温度</span><span class="legend-humidity">湿度</span></p>
+      <p class="device-meta"><span class="device-id"></span><span class="device-time"></span></p>
+      <form class="device-actions">
+        <button type="button" class="beep">音を鳴らす</button>
+        <input class="message" maxlength="40" placeholder="M5Stackに出すメッセージ" aria-label="メッセージ">
+        <button type="submit">送る</button>
+      </form>
+    </article>
+  </template>
+
+  <script src="https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js"
+    integrity="sha384-fPaUMi3iVOFDLUr6NLsuH7txZoGCxmmPYGMA00IgHv50R98C91hlsgiFF7MR08iR"
+    crossorigin="anonymous"></script>
+  <script src="iot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
