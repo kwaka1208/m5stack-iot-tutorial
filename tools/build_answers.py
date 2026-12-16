@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""iot.cpp / iot.js の、テンプレート版と各章の完成版を作る（メンテナンス用）
+"""iot.cpp / iot.js の、テンプレート版と各節の完成版を作る（メンテナンス用）
 
 元原稿は tools/iot.src.cpp と tools/iot.src.js。
 「//@ block 名前」から「//@ end」までが1つの部品で、
-「//@ at 章」のあとに、その章で書き上がる中身を書く（start はテンプレートの空欄）。
-各章の版では、その章までで最も新しい中身を使う。
+「//@ at 節」のあとに、その節で書き上がる中身を書く（start はテンプレートの空欄）。
+各節の版では、その節までで最も新しい中身を使う。
 
   python3 tools/build_answers.py          # src/iot.cpp・dashboard/iot.js・answers/ を作り直す
   python3 tools/build_answers.py --check  # 作り直す必要がないかを確かめる（CI用）
@@ -14,27 +14,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# 章の順番（slug と、answers/ のフォルダー名に付ける番号）
+# 節の順番（slug と、answers/ のフォルダー名に付ける節番号）
 CHAPTERS = [
     ("start", None),
-    ("display-buttons", 6),
-    ("sensor", 7),
-    ("non-blocking", 8),
-    ("wifi", 9),
-    ("web-api", 10),
-    ("mqtt-publish", 11),
-    ("dashboard", 12),
-    ("remote-control", 13),
-    ("alert", 14),
-    ("battery", 15),
-    ("security", 16),
+    ("display-buttons", "2-1"),
+    ("sensor", "2-2"),
+    ("non-blocking", "2-3"),
+    ("wifi", "3-1"),
+    ("web-api", "3-2"),
+    ("mqtt-publish", "3-3"),
+    ("dashboard", "4-1"),
+    ("remote-control", "4-2"),
+    ("alert", "5-1"),
+    ("battery", "5-2"),
+    ("security", "5-3"),
 ]
 ORDER = {slug: i for i, (slug, _) in enumerate(CHAPTERS)}
 
 
 def parse(path):
     """元原稿を、共通の行と部品の並びに分ける"""
-    items = []  # ("text", line) または ("block", 名前, 共通の頭, {章: 行の一覧})
+    items = []  # ("text", line) または ("block", 名前, 共通の頭, {節: 行の一覧})
     block = None
     current = None
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(keepends=True), 1):
@@ -49,7 +49,7 @@ def parse(path):
                 sys.exit(f"{path}:{number}: block の外に at があります")
             chapter = stripped.split(None, 2)[2]
             if chapter not in ORDER:
-                sys.exit(f"{path}:{number}: 知らない章です: {chapter}")
+                sys.exit(f"{path}:{number}: 知らない節です: {chapter}")
             current = block[2].setdefault(chapter, [])
         elif stripped == "//@ end":
             if not block or "start" not in block[2]:
@@ -95,7 +95,7 @@ def main():
     for name, (items, template_path) in sources.items():
         outputs[template_path] = render(items, "start")
         for slug, number in CHAPTERS[1:]:
-            outputs[ROOT / f"answers/{number:02d}-{slug}/{name}"] = render(items, slug)
+            outputs[ROOT / f"answers/{number}-{slug}/{name}"] = render(items, slug)
 
     stale = []
     for path, text in outputs.items():

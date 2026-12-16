@@ -40,12 +40,13 @@ const devices = new Map(); // 機器ID → 機器の情報
 // 「まだ書いていません」の表示（iot.js の空欄から呼ばれる）
 // ---------------------------------------------------------------
 const CHAPTER_ORDER = { 'ブラウザで見る': 12, 'ブラウザから操作する': 13 };
+const CHAPTER_LABEL = { 'ブラウザで見る': '4-1', 'ブラウザから操作する': '4-2' }; // 本の節番号
 let notWrittenOrder = Infinity;
 const reportedNotWritten = new Set();
 
 function notWritten(functionName, chapter) {
   const order = CHAPTER_ORDER[chapter] ?? 99;
-  const text = `iot.js の ${functionName} をまだ書いていません（第${order}章 ${chapter}）`;
+  const text = `iot.js の ${functionName} をまだ書いていません（${CHAPTER_LABEL[chapter] ?? ''} ${chapter}）`;
   if (!reportedNotWritten.has(functionName)) {
     reportedNotWritten.add(functionName);
     console.warn(text);

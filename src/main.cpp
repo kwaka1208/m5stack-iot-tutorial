@@ -45,7 +45,7 @@ static bool noticeDirty = true;
 static char messageText[128] = "";
 static uint32_t messageUntil = 0;
 
-// まだ書いていない関数のうち、いちばん前の章のもの
+// まだ書いていない関数のうち、いちばん前の節のもの
 static int notWrittenOrder = 999;
 static char notWrittenText[96] = "";
 static char notWrittenLog[192] = "";
@@ -84,24 +84,31 @@ void showMessage(const char* text) {
 struct ChapterOrder {
   const char* title;
   int order;
+  const char* label;  // 本の節番号
 };
 static const ChapterOrder CHAPTERS[] = {
-    {"画面とボタン", 6},         {"センサーを読む", 7},        {"止まらないプログラム", 8},
-    {"Wi-Fiにつなぐ", 9},        {"Web APIから情報を取る", 10}, {"MQTTでデータを送る", 11},
-    {"ブラウザから操作する", 13}, {"しきい値で知らせる", 14},    {"電池で動かす", 15},
+    {"画面とボタン", 6, "2-1"},          {"センサーを読む", 7, "2-2"},
+    {"止まらないプログラム", 8, "2-3"},  {"Wi-Fiにつなぐ", 9, "3-1"},
+    {"Web APIから情報を取る", 10, "3-2"}, {"MQTTでデータを送る", 11, "3-3"},
+    {"ブラウザから操作する", 13, "4-2"}, {"しきい値で知らせる", 14, "5-1"},
+    {"電池で動かす", 15, "5-2"},
 };
 
 void notWritten(const char* function, const char* chapter) {
   int order = 998;
+  const char* label = "";
   for (const auto& c : CHAPTERS) {
-    if (strcmp(c.title, chapter) == 0) order = c.order;
+    if (strcmp(c.title, chapter) == 0) {
+      order = c.order;
+      label = c.label;
+    }
   }
   if (order >= notWrittenOrder) return;
   notWrittenOrder = order;
-  // 画面は横幅が狭いので、関数の名前だけを出す。章の名前はシリアルモニターに出す
+  // 画面は横幅が狭いので、関数の名前だけを出す。節の名前はシリアルモニターに出す
   snprintf(notWrittenText, sizeof(notWrittenText), "%s をまだ書いていません", function);
-  snprintf(notWrittenLog, sizeof(notWrittenLog), "[まだ書いていません] iot.cpp の %s（第%d章 %s）",
-           function, order, chapter);
+  snprintf(notWrittenLog, sizeof(notWrittenLog), "[まだ書いていません] iot.cpp の %s（%s %s）",
+           function, label, chapter);
   Serial.println(notWrittenLog);
   noticeDirty = true;
 }

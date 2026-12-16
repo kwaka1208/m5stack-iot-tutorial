@@ -3,7 +3,7 @@
 本「[環境モニター制作ではじめる M5Stack × IoT](https://books.crssrds.jp/m5stack-iot-tutorial/)」で使うテンプレートです。
 部屋の温度・湿度・気圧を測る環境モニターを M5Stack で作りながら、IoT の基本を学びます。
 
-画面の枠組みや機種の違いへの対応は用意してあり、本では `src/iot.cpp`（M5Stack）と `dashboard/iot.js`（ブラウザ）の空欄を、章ごとに書いていきます。
+画面の枠組みや機種の違いへの対応は用意してあり、本では `src/iot.cpp`（M5Stack）と `dashboard/iot.js`（ブラウザ）の空欄を、節ごとに書いていきます。
 
 ## 使い方
 
@@ -12,7 +12,7 @@
 3. PlatformIO で自分の機種の環境を選び、ビルドして書き込む
 4. 画面に「○○ をまだ書いていません」と出れば準備完了。あとは本に沿って進める
 
-詳しくは本の第4章・第5章を見てください。
+詳しくは本の 1-3「開発環境を整える」と 1-4「テンプレートから始める」を見てください。
 
 ## 対応する機種
 
@@ -36,7 +36,7 @@
 | `include/secrets.example.h` | Wi-Fi などの人に見せない設定の見本。`secrets.h` にコピーして使う | 書き換えない |
 | `include/root_ca.h` | 暗号化した通信で使う証明書 | 書き換えない |
 | `dashboard/` | ブラウザのダッシュボード。`iot.js` を本で書く | `iot.js` だけ書く |
-| `answers/` | 各章の完成コード（`iot.cpp` と `iot.js`） | 書き換えない |
+| `answers/` | 各節の完成コード（`iot.cpp` と `iot.js`） | 書き換えない |
 | `platformio.ini` | 機種とライブラリの設定 | 書き換えない |
 | `tools/` | `answers/` を作るためのメンテナンス用のファイル | 書き換えない |
 
@@ -44,24 +44,24 @@
 
 ## つまずいたとき・遅れたとき
 
-`answers/<章>/iot.cpp` を `src/iot.cpp` に、`answers/<章>/iot.js` を `dashboard/iot.js` にコピーすると、その章を書き終えた状態から続けられます。
+`answers/<節>/iot.cpp` を `src/iot.cpp` に、`answers/<節>/iot.js` を `dashboard/iot.js` にコピーすると、その節を書き終えた状態から続けられます。
 ワークショップで遅れたときも、この方法で追いつけます。
 
-| フォルダー | 章 |
+| フォルダー | 節 |
 |---|---|
-| `06-display-buttons` | 画面とボタン |
-| `07-sensor` | センサーを読む |
-| `08-non-blocking` | 止まらないプログラム |
-| `09-wifi` | Wi-Fiにつなぐ |
-| `10-web-api` | Web APIから情報を取る |
-| `11-mqtt-publish` | MQTTでデータを送る |
-| `12-dashboard` | ブラウザで見る |
-| `13-remote-control` | ブラウザから操作する |
-| `14-alert` | しきい値で知らせる |
-| `15-battery` | 電池で動かす |
-| `16-security` | IoTのセキュリティ |
+| `2-1-display-buttons` | 画面とボタン |
+| `2-2-sensor` | センサーを読む |
+| `2-3-non-blocking` | 止まらないプログラム |
+| `3-1-wifi` | Wi-Fiにつなぐ |
+| `3-2-web-api` | Web APIから情報を取る |
+| `3-3-mqtt-publish` | MQTTでデータを送る |
+| `4-1-dashboard` | ブラウザで見る |
+| `4-2-remote-control` | ブラウザから操作する |
+| `5-1-alert` | しきい値で知らせる |
+| `5-2-battery` | 電池で動かす |
+| `5-3-security` | IoTのセキュリティ |
 
-`16-security` は、認証付きのブローカー（TLS）につなぐ版です。`secrets.h` もそれに合わせて書き換えてください。
+`5-3-security` は、認証付きのブローカー（TLS）につなぐ版です。`secrets.h` もそれに合わせて書き換えてください。
 
 ## ダッシュボードを公開する
 
@@ -87,7 +87,7 @@
 python3 tools/build_answers.py
 ```
 
-GitHub Actions（`.github/workflows/build.yml`）で、元原稿と `answers/` が合っているか、テンプレートと各章の完成コードが 3 機種すべてでビルドできるかを確かめています。
+GitHub Actions（`.github/workflows/build.yml`）で、元原稿と `answers/` が合っているか、テンプレートと各節の完成コードが 3 機種すべてでビルドできるかを確かめています。
 
 ## ライセンス
 

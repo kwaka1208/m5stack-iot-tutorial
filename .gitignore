@@ -3,7 +3,7 @@
 # VS Code の個人設定（おすすめの拡張機能の一覧だけは共有する）
 .vscode/*
 !.vscode/extensions.json
-# 人に見せない設定（第9章）
+# 人に見せない設定（3-1）
 include/secrets.h
 # OS が作るファイル
 .DS_Store

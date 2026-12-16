@@ -1,4 +1,4 @@
-# テンプレートと各章の完成コードが、3機種すべてでビルドできるかを確かめる。
+# テンプレートと各節の完成コードが、3機種すべてでビルドできるかを確かめる。
 # このテンプレートのリポジトリでだけ動く（テンプレートから作ったリポジトリでは動かない）。
 name: build
 
@@ -42,7 +42,7 @@ jobs:
           python-version: '3.12'
       - name: PlatformIO を入れる
         run: pip install platformio
-      - name: テンプレートと各章の完成コードをビルドする
+      - name: テンプレートと各節の完成コードをビルドする
         run: |
           cp src/iot.cpp /tmp/iot.template.cpp
           for variant in template answers/*; do

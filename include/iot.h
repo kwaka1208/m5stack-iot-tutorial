@@ -25,10 +25,10 @@ struct Weather {
   bool ok = false;          // 取得できたら true
 };
 
-// 知らせの種類（第14章）
+// 知らせの種類（5-1）
 enum class Alert { None, Dry, Humid, Cold, Hot };
 
-// ボタンで何をするか（第6章）
+// ボタンで何をするか（2-1）
 enum class ButtonAction { None, NextPage, Beep, SendNow };
 
 // ---------------------------------------------------------------
@@ -52,37 +52,37 @@ void notWritten(const char* function, const char* chapter);
 // iot.cpp に書く関数（main.cpp から呼ばれる）
 // ---------------------------------------------------------------
 
-// 第6章 画面とボタン
+// 2-1 画面とボタン
 void drawReading(const Reading& reading, int x, int y);
 ButtonAction checkButtons();
 void beep();
 
-// 第7章 センサーを読む
+// 2-2 センサーを読む
 bool beginSensor();
 bool readSensor(Reading& out);
 
-// 第8章 止まらないプログラム
+// 2-3 止まらないプログラム
 bool isTimeTo(uint32_t& last, uint32_t interval);
 
-// 第9章 Wi-Fiにつなぐ
+// 3-1 Wi-Fiにつなぐ
 void beginWiFi();
 bool keepWiFi();
 void beginClock();
 
-// 第10章 Web APIから情報を取る
+// 3-2 Web APIから情報を取る
 bool fetchWeather(Weather& out);
 
-// 第11章 MQTTでデータを送る
+// 3-3 MQTTでデータを送る
 String topicFor(const char* kind);
 void beginMqtt();
 bool keepMqtt();
 bool publishReading(const Reading& reading, Alert alert);
 
-// 第13章 ブラウザから操作する
+// 4-2 ブラウザから操作する
 void handleCommand(const char* payload);
 
-// 第14章 しきい値で知らせる
+// 5-1 しきい値で知らせる
 Alert judgeAlert(const Reading& reading, Alert current);
 
-// 第15章 電池で動かす
+// 5-2 電池で動かす
 void sleepUntilNext(uint32_t seconds);
