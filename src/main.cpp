@@ -100,8 +100,8 @@ void notWritten(const char* function, const char* chapter) {
   notWrittenOrder = order;
   // 画面は横幅が狭いので、関数の名前だけを出す。章の名前はシリアルモニターに出す
   snprintf(notWrittenText, sizeof(notWrittenText), "%s をまだ書いていません", function);
-  snprintf(notWrittenLog, sizeof(notWrittenLog), "[まだ書いていません] iot.cpp の %s（章「%s」）",
-           function, chapter);
+  snprintf(notWrittenLog, sizeof(notWrittenLog), "[まだ書いていません] iot.cpp の %s（第%d章 %s）",
+           function, order, chapter);
   Serial.println(notWrittenLog);
   noticeDirty = true;
 }

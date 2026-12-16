@@ -44,14 +44,15 @@ let notWrittenOrder = Infinity;
 const reportedNotWritten = new Set();
 
 function notWritten(functionName, chapter) {
+  const order = CHAPTER_ORDER[chapter] ?? 99;
+  const text = `iot.js の ${functionName} をまだ書いていません（第${order}章 ${chapter}）`;
   if (!reportedNotWritten.has(functionName)) {
     reportedNotWritten.add(functionName);
-    console.warn(`iot.js の ${functionName} をまだ書いていません（章「${chapter}」）`);
+    console.warn(text);
   }
-  const order = CHAPTER_ORDER[chapter] ?? 99;
   if (order >= notWrittenOrder) return;
   notWrittenOrder = order;
-  els.notWritten.textContent = `iot.js の ${functionName} をまだ書いていません（章「${chapter}」）`;
+  els.notWritten.textContent = text;
   els.notWritten.hidden = false;
 }
 
